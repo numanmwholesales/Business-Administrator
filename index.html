@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Manager</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--br:#4f46e5;--ok:#059669;--bad:#dc2626;--wa:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#151b2e;--tx:#e6e9f2;--mu:#94a3b8;--bd:#263049;--br:#818cf8}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#151b2e;--tx:#e6e9f2;--mu:#94a3b8;--bd:#263049;--br:#818cf8}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+header b{font-size:16px}nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav a{padding:6px 12px;border-radius:8px;color:var(--mu);text-decoration:none;white-space:nowrap;font-weight:500}
+nav a.on{background:var(--br);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 14px}h2{font-size:15px;margin:0 0 10px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.k small{color:var(--mu);display:block}.k b{font-size:21px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.wa{color:var(--wa)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{color:var(--mu);font-weight:500;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid var(--bd)}
+input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{cursor:pointer}.p{background:var(--br);color:#fff;border:0;font-weight:600}
+.l{background:none;border:0;color:var(--br);padding:2px 6px}.l.d{color:var(--bad)}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.f label{display:grid;gap:2px;color:var(--mu);font-size:12px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bar span:first-child{width:130px;flex:none;overflow:hidden;text-overflow:ellipsis}
+.bt{flex:1;height:18px;background:var(--bd);border-radius:6px;overflow:hidden;position:relative}
+.bt i{position:absolute;left:0;top:0;bottom:0;background:var(--br);opacity:.9}.bt i.g{background:var(--ok);height:50%;top:auto}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bd)}
+.al{border:1px solid var(--wa);border-radius:12px;padding:10px 14px;margin-bottom:14px;background:color-mix(in srgb,var(--wa) 10%,transparent)}
+.mu{color:var(--mu)}
+.ov{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:20;padding:16px}.dg{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;min-width:260px;max-width:420px}.dg input{width:100%;margin-bottom:10px}.dg .f{justify-content:flex-end}
+.fg{display:grid;gap:18px 16px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:22px}
+.fo{position:relative;text-align:left;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:4px 14px 14px 14px;padding:16px;color:var(--tx);transition:border-color .15s,transform .15s}
+.fo::before{content:"";position:absolute;left:-1px;top:-11px;width:84px;height:11px;background:var(--card);border:1px solid var(--bd);border-bottom:0;border-radius:8px 8px 0 0}
+.fo:hover{border-color:var(--br);transform:translateY(-2px)}
+.ts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;white-space:pre-line;max-width:90vw}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head><body>
+<header><b>📊 Business Manager</b><nav id="nav"></nav><button id="th" aria-label="Theme">◐</button></header>
+<main id="app"></main>
+<script>
+const K='bm1';let db;
+const seed=()=>({p:['Mikasa','Goli Blue','Goli Red','Molten Green','Estee Lauder Serum','Estee Lauder Cream','Khiels Serum','Azzaro','Peter Thomas Roth','Shiseido Eudermine'].map((n,i)=>({id:'p'+i,name:n,sku:'PRD-'+String(i+1).padStart(3,'0'),cost:0,s0:0,bought:0,low:10})),c:['Safina','Kumail','Talha','Danish','Meesam','Mubashir','Shumaila','Ahsan'].map((n,i)=>({id:'c'+i,name:n})),s:[],e:[],n:0});
+try{db=JSON.parse(localStorage.getItem(K))}catch(e){}db=db||seed();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+function toast(t){const e=document.createElement('div');e.className='ts';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2500+String(t).length*25)}
+window.alert=toast;
+function dlg(msg,def){return new Promise(res=>{const o=document.createElement('div');o.className='ov';const pr=def!==undefined;o.innerHTML='<div class="dg"><p>'+esc(msg)+'</p>'+(pr?'<input value="'+esc(def)+'">':'')+'<div class="f"><button class="b2">Cancel</button><button class="p b1">OK</button></div></div>';document.body.appendChild(o);const i=o.querySelector('input');if(i){i.focus();i.select()}const done=v=>{o.remove();res(v)};o.querySelector('.b1').onclick=()=>done(pr?o.querySelector('input').value:true);o.querySelector('.b2').onclick=()=>done(pr?null:false);o.addEventListener('keydown',e=>{if(e.key==='Enter')o.querySelector('.b1').click();if(e.key==='Escape')o.querySelector('.b2').click()})})}
+function wire(){document.querySelectorAll('[onclick],[oninput],[onchange]').forEach(el=>{['click','input','change'].forEach(ev=>{const a=el.getAttribute('on'+ev);if(!a)return;el.removeAttribute('on'+ev);const r=/^\s*(\w+)\((?:'([^']*)')?\)\s*$/.exec(a);if(r)el.addEventListener(ev,()=>window[r[1]](r[2]))})})}
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const m=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),P=id=>db.p.find(x=>x.id===id),C=id=>db.c.find(x=>x.id===id);
+const sold=p=>sum(db.s.filter(s=>s.pid===p.id),s=>s.q),rem=p=>p.s0+p.bought-sold(p),rev=s=>s.q*s.price,cg=s=>s.q*s.cost;
+const st=p=>rem(p)<=0?['Out of stock','bad']:rem(p)<p.low?['Low stock','wa']:['In stock','ok'];
+const V=['dashboard','notes','sales','products','customers','expenses'];
+const tag=p=>{const[t,c]=st(p);return`<span class="tag ${c}">${t}</span>`};
+const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r||`<tr><td colspan="${h.length}" class="mu">Nothing here yet.</td></tr>`}</table></div>`;
+
+function dash(){const S=db.s,R=sum(S,rev),G=R-sum(S,cg),E=sum(db.e,e=>e.amt),pd=sum(S,s=>s.paid),low=db.p.filter(p=>rem(p)<p.low);
+const k=[['Products',db.p.length],['Customers',db.c.length],['Units sold',sum(S,s=>s.q)],['Remaining stock',sum(db.p,rem)],['Sales revenue',m(R)],['Cost of goods sold',m(R-G)],['Gross profit',m(G)],['Total expenses',m(E)],['Net profit',m(G-E),G-E<0?'bad':'ok'],['Payments received',m(pd)],['Outstanding',m(R-pd),R-pd>0?'wa':''],['Low stock items',low.length,low.length?'wa':'']];
+const rows=db.p.map(p=>{const a=S.filter(s=>s.pid===p.id);return{n:p.name,r:sum(a,rev),g:sum(a,s=>rev(s)-cg(s))}}).filter(x=>x.r>0).sort((a,b)=>b.r-a.r),mx=rows[0]?rows[0].r:1;
+return`<h1>Dashboard</h1>${low.length?`<div class="al"><b>Stock alerts:</b> ${low.map(p=>`${esc(p.name)} (${rem(p)} left, min ${p.low})`).join(' · ')}</div>`:''}
+<div class="g">${k.map(x=>`<div class="c k"><small>${x[0]}</small><b class="${x[2]||''}">${x[1]}</b></div>`).join('')}</div>
+<div class="c"><h2>Revenue and profit by product</h2>${rows.length?rows.map(x=>`<div class="bar"><span>${esc(x.n)}</span><div class="bt"><i style="width:${x.r/mx*100}%"></i><i class="g" style="width:${Math.max(0,x.g)/mx*100}%"></i></div><span>${m(x.r)} / <b class="ok">${m(x.g)}</b></span></div>`).join(''):`<p class="mu">No sales yet. Add a sale, or see how it looks with sample data.</p><button class="p" onclick="sample()">Load sample data</button>`}</div>
+<p class="mu">Your data is saved in this browser only. <button class="l d" onclick="reset()">Reset everything</button></p>`}
+
+function sales(){const o=a=>a.map(x=>`<option value="${x.id}"${x.id===preC?' selected':''}>${esc(x.name)}</option>`).join('');
+return`<h1>Sales</h1><div class="c"><h2>New sale</h2><div class="f">
+<label>Customer<select id="sc">${o(db.c)}</select></label>
+<label>Product<select id="sp" onchange="calc()">${db.p.map(p=>`<option value="${p.id}">${esc(p.name)} (${rem(p)} in stock)</option>`).join('')}</select></label>
+<label>Selling price<input id="sx" type="number" min="0" step="0.01" oninput="calc()" style="width:100px"></label>
+<label>Quantity<input id="sq" type="number" min="1" value="1" oninput="calc()" style="width:80px"></label>
+<label>Paid now<input id="sd" type="number" min="0" step="0.01" value="0" style="width:100px"></label>
+<button class="p" onclick="addS()">Save sale</button></div><p id="calc" class="mu"></p></div>
+<div class="c">${tbl(['ID','Date','Customer','Product','Cost','Price','Qty','Revenue','Profit','Status',''],[...db.s].reverse().map(s=>{const b=rev(s)-s.paid,t=b<=0?['Paid','ok']:s.paid>0?['Partial','wa']:['Unpaid','bad'];return`<tr><td>${s.id}</td><td>${new Date(s.t).toLocaleString()}</td><td>${esc(C(s.cid).name)}</td><td>${esc(P(s.pid).name)}</td><td>${m(s.cost)}</td><td>${m(s.price)}</td><td>${s.q}</td><td>${m(rev(s))}</td><td class="ok">${m(rev(s)-cg(s))}</td><td><span class="tag ${t[1]}">${t[0]}</span></td><td>${b>0?`<button class="l" onclick="pay('${s.id}')">Receive payment</button>`:''}<button class="l d" onclick="delS('${s.id}')">Delete</button></td></tr>`}).join(''))}</div>`}
+function calc(){const p=P($('#sp').value),q=+$('#sq').value||0,x=+$('#sx').value||0;if(!p)return;$('#calc').innerHTML=`Cost price (auto): <b>${m(p.cost)}</b> · Revenue: <b>${m(q*x)}</b> · Total cost: <b>${m(q*p.cost)}</b> · Gross profit: <b class="${q*x-q*p.cost<0?'bad':'ok'}">${m(q*x-q*p.cost)}</b>${q>rem(p)?' · <b class="bad">Not enough stock</b>':''}`}
+function addS(){const p=P($('#sp').value),q=+$('#sq').value,x=+$('#sx').value,d=+$('#sd').value||0;
+if(!(q>0)||!($('#sx').value!==''&&x>=0))return alert('Enter a selling price and quantity.');if(q>rem(p))return alert('Only '+rem(p)+' in stock.');if(d>q*x)return alert('Payment is more than the sale total.');
+db.s.push({id:'TXN-'+String(++db.n).padStart(6,'0'),t:new Date().toISOString(),cid:$('#sc').value,pid:p.id,q,price:x,cost:p.cost,paid:d});save();go()}
+async function pay(id){const s=db.s.find(x=>x.id===id),b=rev(s)-s.paid,a=+(await dlg('Amount received (balance '+m(b)+'):',b));if(a>0&&a<=b+1e-9){s.paid+=a;save();go()}else if(a)alert('Invalid amount.')}
+async function delS(id){if(await dlg('Delete '+id+'? Stock is restored automatically.')){db.s=db.s.filter(s=>s.id!==id);save();go()}}
+
+function products(){return`<h1>Products and inventory</h1><div class="c"><h2>Add product</h2><div class="f">
+<label>Name<input id="pn"></label><label>Cost price<input id="pc" type="number" min="0" step="0.01" style="width:100px"></label><label>Initial stock<input id="ps" type="number" min="0" style="width:100px"></label><label>Low-stock alert at<input id="pl" type="number" min="0" value="10" style="width:100px"></label><button class="p" onclick="addP()">Add</button></div></div>
+<div class="c">${tbl(['Product','SKU','Cost','Initial','Added','Sold','Remaining','Value','Status',''],db.p.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.sku}</td><td>${m(p.cost)}</td><td>${p.s0}</td><td>${p.bought}</td><td>${sold(p)}</td><td><b>${rem(p)}</b></td><td>${m(rem(p)*p.cost)}</td><td>${tag(p)}</td><td><button class="l" onclick="addStock('${p.id}')">Add stock</button><button class="l" onclick="editP('${p.id}')">Edit</button><button class="l d" onclick="delP('${p.id}')">Delete</button></td></tr>`).join(''))}</div>`}
+function addP(){const n=$('#pn').value.trim();if(!n)return alert('Enter a product name.');db.p.push({id:'p'+Date.now(),name:n,sku:'PRD-'+String(db.p.length+1).padStart(3,'0'),cost:+$('#pc').value||0,s0:+$('#ps').value||0,bought:0,low:+$('#pl').value||0});save();go()}
+async function addStock(id){const q=parseInt(await dlg('Units to add:',''));if(q>0){P(id).bought+=q;save();go()}}
+async function editP(id){const p=P(id),c=await dlg('Cost price (affects future sales only):',p.cost);if(c===null)return;const l=await dlg('Low-stock alert threshold:',p.low);if(l===null)return;p.cost=+c||0;p.low=+l||0;save();go()}
+async function delP(id){if(db.s.some(s=>s.pid===id))return alert('This product has sales. Delete is blocked to protect your history.');if(await dlg('Delete this product?')){db.p=db.p.filter(p=>p.id!==id);save();go()}}
+
+function customersOld(){return`<h1>Customers</h1><div class="c"><div class="f"><label>New customer<input id="cn"></label><button class="p" onclick="addC()">Add customer</button></div></div>
+<div class="c">${tbl(['Customer','Purchases','Units','Total spent','Received','Outstanding','Profit',''],db.c.map(c=>{const a=db.s.filter(s=>s.cid===c.id),R=sum(a,rev),pd=sum(a,s=>s.paid);return`<tr><td><b>${esc(c.name)}</b></td><td>${a.length}</td><td>${sum(a,s=>s.q)}</td><td>${m(R)}</td><td>${m(pd)}</td><td class="${R-pd>0?'bad':''}">${m(R-pd)}</td><td class="ok">${m(R-sum(a,cg))}</td><td><button class="l" onclick="hist('${c.id}')">History</button><button class="l d" onclick="delC('${c.id}')">Delete</button></td></tr>`}).join(''))}</div>`}
+function addC(){const n=$('#cn').value.trim();if(n){db.c.push({id:'c'+Date.now(),name:n});save();go()}}
+let cur=null,preC='';
+function openC(id){cur=id;go()}
+function closeC(){cur=null;go()}
+function newSale(id){preC=id;location.hash='#sales'}
+function delC(id){if(db.s.some(s=>s.cid===id))return alert('This customer has sales history and cannot be deleted.');db.c=db.c.filter(c=>c.id!==id);cur=null;save();go()}
+function customers(){if(cur&&C(cur))return folder(C(cur));
+return`<h1>Customers</h1><div class="c"><div class="f"><label>New customer<input id="cn"></label><button class="p" onclick="addC()">Add customer</button></div></div>
+<div class="fg">${db.c.map(c=>{const a=db.s.filter(s=>s.cid===c.id),R=sum(a,rev),b=R-sum(a,s=>s.paid);return`<button class="fo" onclick="openC('${c.id}')"><div style="font-size:16px;font-weight:600">📁 ${esc(c.name)}</div><div class="mu">${a.length} sales · ${sum(a,s=>s.q)} units</div><div style="margin-top:8px">Total sales <b>${m(R)}</b></div><div class="${b>0?'bad':'mu'}">${b>0?'Due '+m(b):'No balance due'}</div></button>`}).join('')}</div>`}
+function folder(c){const a=db.s.filter(s=>s.cid===c.id),R=sum(a,rev),pd=sum(a,s=>s.paid);
+const k=[['Total sales',m(R)],['Purchases',a.length],['Units bought',sum(a,s=>s.q)],['Received',m(pd)],['Outstanding',m(R-pd),R-pd>0?'bad':''],['Gross profit',m(R-sum(a,cg)),'ok']];
+return`<p><button class="l" onclick="closeC()">← All customers</button></p><h1>📁 ${esc(c.name)}</h1>
+<div class="f" style="margin-bottom:14px"><button class="p" onclick="newSale('${c.id}')">+ New sale for ${esc(c.name)}</button><button class="p" onclick="expPdf('${c.id}')">Export PDF</button><button class="l d" onclick="delC('${c.id}')">Delete customer</button></div>
+<div class="g">${k.map(x=>`<div class="c k"><small>${x[0]}</small><b class="${x[2]||''}">${x[1]}</b></div>`).join('')}</div>
+<div class="c"><h2>Sales in this folder</h2>${tbl(['ID','Date','Product','Qty','Price','Total','Paid','Profit','Status',''],[...a].reverse().map(s=>{const b=rev(s)-s.paid,t=b<=0?['Paid','ok']:s.paid>0?['Partial','wa']:['Unpaid','bad'];return`<tr><td>${s.id}</td><td>${new Date(s.t).toLocaleString()}</td><td>${esc(P(s.pid).name)}</td><td>${s.q}</td><td>${m(s.price)}</td><td>${m(rev(s))}</td><td>${m(s.paid)}</td><td class="ok">${m(rev(s)-cg(s))}</td><td><span class="tag ${t[1]}">${t[0]}</span></td><td>${b>0?`<button class="l" onclick="pay('${s.id}')">Receive payment</button>`:''}<button class="l d" onclick="delS('${s.id}')">Delete</button></td></tr>`}).join(''))}</div>`}
+function hist(id){const a=db.s.filter(s=>s.cid===id);alert(C(id).name+'\n\n'+(a.map(s=>`${s.id} · ${P(s.pid).name} × ${s.q} · ${m(rev(s))} · paid ${m(s.paid)}`).join('\n')||'No purchases yet.'))}
+
+const CATS=['Shipping','Packaging','Warehouse','Transportation','Advertising','Other'];
+function expenses(){return`<h1>Expenses</h1><div class="c"><div class="f"><label>Category<select id="ec">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Amount<input id="ea" type="number" min="0.01" step="0.01" style="width:110px"></label><label>Description<input id="ed"></label><button class="p" onclick="addE()">Add expense</button></div></div>
+<div class="c"><h2>Total: ${m(sum(db.e,e=>e.amt))}</h2>${tbl(['Date','Category','Amount','Description',''],[...db.e].reverse().map(e=>`<tr><td>${new Date(e.t).toLocaleString()}</td><td>${e.cat}</td><td>${m(e.amt)}</td><td>${esc(e.desc)}</td><td><button class="l d" onclick="delE('${e.id}')">Delete</button></td></tr>`).join(''))}</div>`}
+function addE(){const a=+$('#ea').value;if(!(a>0))return alert('Enter an amount.');db.e.push({id:'e'+Date.now(),t:new Date().toISOString(),cat:$('#ec').value,amt:a,desc:$('#ed').value});save();go()}
+function delE(id){db.e=db.e.filter(e=>e.id!==id);save();go()}
+
+function sample(){const set=(i,c,s,l)=>{Object.assign(db.p[i],{cost:c,s0:s,low:l})};set(0,25,100,10);set(1,18,80,10);set(2,20,12,10);
+const d=n=>new Date(Date.now()-n*864e5).toISOString(),add=(pi,ci,q,x,paid,n)=>db.s.push({id:'TXN-'+String(++db.n).padStart(6,'0'),t:d(n),cid:db.c[ci].id,pid:db.p[pi].id,q,price:x,cost:db.p[pi].cost,paid});
+add(0,0,3,40,120,0);add(0,1,10,38,200,1);add(1,2,5,30,0,2);add(2,3,4,35,140,3);add(1,0,20,29,300,5);add(2,4,2,36,36,6);
+db.e.push({id:'e1',t:d(2),cat:'Shipping',amt:45,desc:'Courier'},{id:'e2',t:d(4),cat:'Advertising',amt:60,desc:'Ads'});save();go()}
+async function reset(){if(await dlg('Delete ALL data in this browser and start fresh?')){db=seed();save();go()}}
+
+/* ===== Notes (saved to your Claude account: db + assets) ===== */
+let D=null,A=null,NS=[],E=null;
+if(window.claude)Promise.all([claude.use('db'),claude.use('assets')]).then(([d,a])=>{D=d;A=a;if(D)D.collection('notes').onSnapshot(sn=>{NS=sn.docs.map(x=>({id:x.id,...x.data()}));drawN()},()=>{});go()}).catch(()=>{});
+const TA='width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)';
+function notes(){const cats=[...new Set(NS.map(n=>n.cat).filter(Boolean))],e=E||{};
+return`<h1>Notes</h1>${D?'':'<div class="al">Notes are saved in your Claude account. Open this page in Claude while signed in to save and see them.</div>'}
+<div class="c"><h2>${E?'Edit note':'New note'}</h2><div class="f">
+<label>Title<input id="nt" value="${esc(e.title||'')}"></label><label>Description<input id="nd" value="${esc(e.desc||'')}"></label>
+<label>Folder / category<input id="nc" list="cl" value="${esc(e.cat||'')}"><datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+<label>Customer (optional)<select id="nu"><option value="">None</option>${db.c.map(c=>`<option value="${c.id}"${c.id===e.cust?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+<div class="f" style="margin-top:8px"><label style="flex:1;min-width:240px">Note text<textarea id="nb" rows="4" style="${TA}">${esc(e.body||'')}</textarea></label></div>
+<div class="f" style="margin-top:8px"><label>Attach files (PDF, JPG, PNG, WEBP)<input id="nf" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp"></label><button class="p" id="ns" onclick="saveN()">Save note</button>${E?'<button onclick="cancelN()">Cancel</button>':''}</div></div>
+<div class="f" style="margin-bottom:10px"><input id="nq" placeholder="Search notes and files..." oninput="drawN()" style="flex:1;min-width:200px"><select id="nfc" onchange="drawN()"><option value="">All folders</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div id="nl"></div>`}
+function drawN(){const el=$('#nl');if(!el)return;const q=($('#nq')?$('#nq').value:'').toLowerCase(),f=$('#nfc')?$('#nfc').value:'';
+const l=NS.filter(n=>(!f||n.cat===f)&&[n.title,n.desc,n.body,n.cat,...(n.files||[]).map(x=>x.name)].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.t-a.t);
+el.innerHTML=l.map(n=>`<div class="c"><div class="f" style="justify-content:space-between"><h2>${esc(n.title)}</h2><span>${n.cat?`<span class="tag">📁 ${esc(n.cat)}</span> `:''}${n.cust&&C(n.cust)?`<span class="tag">👤 ${esc(C(n.cust).name)}</span>`:''}</span></div>${n.desc?`<p><b>${esc(n.desc)}</b></p>`:''}${n.body?`<p style="white-space:pre-wrap">${esc(n.body)}</p>`:''}
+${(n.files||[]).map((x,i)=>`<div class="bar"><span style="width:auto;flex:1">${x.type==='application/pdf'?'📄':'🖼️'} ${esc(x.name)} <small class="mu">${Math.max(1,Math.round(x.size/1024))} KB</small></span><button class="l" onclick="pvN('${n.id}|${i}')">Preview</button><button class="l" onclick="dlN('${n.id}|${i}')">Download</button><button class="l d" onclick="dfN('${n.id}|${i}')">Delete</button></div>`).join('')}
+<p class="mu" style="margin:8px 0 0">${new Date(n.t).toLocaleString()} <button class="l" onclick="edN('${n.id}')">Edit / add files</button><button class="l d" onclick="dnN('${n.id}')">Delete note</button></p></div>`).join('')||`<p class="mu">${NS.length?'No notes match your search.':'No notes yet.'}</p>`;wire()}
+const fo=s=>{const[i,j]=s.split('|'),n=NS.find(x=>x.id===i);return[n,n&&n.files[+j],+j]};
+function pvN(s){const f=fo(s)[1];if(!f)return;const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dg" style="max-width:900px;width:100%"><p><b>${esc(f.name)}</b> · <a href="${esc(f.url)}" target="_blank" rel="noopener">Open in new tab</a></p>${f.type==='application/pdf'?`<iframe src="${esc(f.url)}" style="width:100%;height:70vh;border:1px solid var(--bd);border-radius:8px"></iframe>`:`<img src="${esc(f.url)}" alt="" style="max-width:100%;max-height:70vh;display:block;margin:auto">`}<div class="f" style="justify-content:flex-end;margin-top:8px"><button class="b2">Close</button></div></div>`;document.body.appendChild(o);o.querySelector('.b2').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()}}
+async function dlN(s){const f=fo(s)[1];if(!f)return;try{const b=await(await fetch(f.url)).blob(),dl=await claude.use('downloads');if(dl)await dl.save({filename:f.name,data:b});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}}catch(e){alert('Download was cancelled or failed.')}}
+async function dfN(s){const[n,f,j]=fo(s);if(!f||!await dlg('Delete file "'+f.name+'"?'))return;try{if(A)await A.delete(f.id);await D.doc('notes/'+n.id).update({files:n.files.filter((_,k)=>k!==j)})}catch(e){alert('Could not delete the file.')}}
+async function dnN(id){const n=NS.find(x=>x.id===id);if(!n||!await dlg('Delete note "'+n.title+'" and all its files?'))return;try{for(const f of n.files||[]){try{await A.delete(f.id)}catch(e){}}await D.doc('notes/'+id).delete()}catch(e){alert('Could not delete the note.')}}
+function edN(id){E=NS.find(x=>x.id===id);go();scrollTo(0,0)}
+function cancelN(){E=null;go()}
+async function saveN(){if(!D)return alert('Notes need this page opened in Claude while signed in.');const t=$('#nt').value.trim();if(!t)return alert('Enter a title.');
+const fs=[...$('#nf').files],ok=['application/pdf','image/jpeg','image/png','image/webp'];
+for(const f of fs){if(!ok.includes(f.type))return alert(f.name+': only PDF, JPG, PNG or WEBP files are allowed.');if(f.size>2e7)return alert(f.name+' is over 20 MB.')}
+if(fs.length&&!A)return alert('File upload is not available for this viewer.');
+const b=$('#ns');b.disabled=true;b.textContent='Saving...';
+try{const files=E?[...(E.files||[])]:[];for(const f of fs){const r=await A.upload(f);files.push({id:r.id,url:r.url,name:f.name,type:f.type,size:f.size})}
+const d={title:t,desc:$('#nd').value,cat:$('#nc').value.trim(),cust:$('#nu').value,body:$('#nb').value,files,t:E?E.t:Date.now()};
+if(E)await D.doc('notes/'+E.id).set(d);else await D.collection('notes').add(d);E=null;go()}catch(e){alert('Could not save: '+(e.message||e.code||'error'));b.disabled=false;b.textContent='Save note'}}
+
+/* ===== Customer PDF export ===== */
+async function expPdf(id){const c=C(id),a=db.s.filter(s=>s.cid===id);if(!window.jspdf)return alert('The PDF library could not load.');
+const{jsPDF}=window.jspdf,doc=new jsPDF(),R=sum(a,rev),pd=sum(a,s=>s.paid);
+doc.setFontSize(18);doc.text('Business Manager',14,18);doc.setFontSize(12);doc.text('Customer record: '+c.name,14,27);doc.setFontSize(9);doc.setTextColor(120);doc.text('Generated: '+new Date().toLocaleString(),14,33);doc.setTextColor(0);
+doc.autoTable({startY:38,head:[['Account summary','']],body:[['Total purchases',a.length],['Units purchased',sum(a,s=>s.q)],['Total sales',m(R)],['Payments received',m(pd)],['Outstanding balance',m(R-pd)],['Gross profit',m(R-sum(a,cg))]],styles:{fontSize:9}});
+doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['ID','Date','Product','Qty','Price','Total','Paid','Balance','Status']],body:a.map(s=>{const b=rev(s)-s.paid;return[s.id,new Date(s.t).toLocaleDateString(),P(s.pid).name,s.q,m(s.price),m(rev(s)),m(s.paid),m(b),b<=0?'Paid':s.paid>0?'Partial':'Unpaid']}),styles:{fontSize:8}});
+const ns=NS.filter(n=>n.cust===id);
+if(ns.length)doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[['Date','Note','Details','Files']],body:ns.map(n=>[new Date(n.t).toLocaleDateString(),n.title,[n.desc,n.body].filter(Boolean).join('\n'),(n.files||[]).map(f=>f.name).join(', ')]),styles:{fontSize:8}});
+const name='customer-'+c.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.pdf';
+try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:name,data:doc.output('blob')});return}}catch(e){}
+doc.save(name)}
+
+const T={dashboard:dash,notes,sales,products,customers,expenses};
+function go(){const h=(location.hash||'#dashboard').slice(1),v=V.includes(h)?h:'dashboard';if(v!=='customers')cur=null;
+$('#nav').innerHTML=V.map(x=>`<a href="#${x}" class="${x===v?'on':''}">${x[0].toUpperCase()+x.slice(1)}</a>`).join('');$('#app').innerHTML=T[v]();wire();if(v==='sales')calc();if(v==='notes')drawN()}
+addEventListener('hashchange',go);
+$('#th').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#0b1020';r.dataset.theme=d?'light':'dark'};
+go();
+</script></body></html>
